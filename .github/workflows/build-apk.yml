@@ -1,5 +1,8 @@
 name: build
-on: workflow_dispatch
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -15,16 +18,12 @@ jobs:
         with:
           flutter-version: "3.24.5"
           channel: stable
-      - run: |
+      - name: build
+        run: |
           flutter create --platforms=android --org ru.zamedia --project-name za_media /tmp/s
           cp -r /tmp/s/android ./android
-          cp platform/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
-          cp platform/colors.xml android/app/src/main/res/values/colors.xml
-          cp platform/launch_background.xml android/app/src/main/res/drawable/launch_background.xml
-          cp platform/launch_background.xml android/app/src/main/res/drawable-v21/launch_background.xml
-          mkdir -p android/app/src/main/res/drawable-nodpi
-          cp assets/icon/splash_logo.png android/app/src/main/res/drawable-nodpi/splash_logo.png
           rm -rf test
+          [ -f assets/icon/mark.png ] || sed -i '/mark.png/d; /^  assets:$/d' pubspec.yaml
           flutter pub get
           flutter build apk --debug --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-debug.apk za-media.apk
