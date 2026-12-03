@@ -20,10 +20,14 @@ jobs:
           channel: stable
       - name: build
         run: |
+          ls -la
+          if [ ! -f pubspec.yaml ] && [ -f za_media/pubspec.yaml ]; then
+            cp -r za_media/. .
+          fi
+          [ -f assets/icon/mark.png ] || sed -i '/mark.png/d; /^  assets:$/d' pubspec.yaml
           flutter create --platforms=android --org ru.zamedia --project-name za_media /tmp/s
           cp -r /tmp/s/android ./android
           rm -rf test
-          [ -f assets/icon/mark.png ] || sed -i '/mark.png/d; /^  assets:$/d' pubspec.yaml
           flutter pub get
           flutter build apk --debug --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-debug.apk za-media.apk
